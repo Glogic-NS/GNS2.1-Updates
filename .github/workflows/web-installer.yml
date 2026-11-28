@@ -1,0 +1,59 @@
+# Publishes the USB installer page (index.html) with the latest release's
+# firmware on GitHub Pages, every time a release is published.
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Web installer
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p site/fw
+          cp index.html site/
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          for f in bootloader.bin partitions.bin boot_app0.bin firmware.bin; do
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir site/fw --pattern "$f"
+          done
+          ver=${tag#v}
+          cat > site/fw/install.json <<JSON
+          {
+            "name": "GLOGIC Smart Gauge",
+            "version": "$ver",
+            "new_install_prompt_erase": false,
+            "new_install_improv_wait_time": 0,
+            "builds": [{
+              "chipFamily": "ESP32-S3",
+              "parts": [
+                {"path": "bootloader.bin", "offset": 0},
+                {"path": "partitions.bin", "offset": 32768},
+                {"path": "boot_app0.bin", "offset": 57344},
+                {"path": "firmware.bin", "offset": 65536}
+              ]
+            }]
+          }
+          JSON
+          ls -l site site/fw
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

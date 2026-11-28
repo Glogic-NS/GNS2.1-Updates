@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLOGIC Gauge Installer</title>
+<meta name="description" content="Install or repair the GLOGIC Smart Gauge firmware over USB from Chrome or Edge.">
+<style>
+:root{--bg:#07080a;--card:#111317;--line:#23262d;--text:#f2f3f5;--dim:#9aa0aa;--acc:#3ddcff;--warn:#ffb020}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:40px 16px 64px}
+h1{font-size:28px;letter-spacing:.14em;margin:0}
+h1 small{display:block;font-size:14px;letter-spacing:.04em;color:var(--dim);font-weight:400;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:22px 0}
+.ver{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--dim)}
+.ver b{color:var(--text);font-size:20px;font-variant-numeric:tabular-nums}
+ol{padding-left:22px;margin:0}
+li{margin:8px 0}
+.note{color:var(--dim);font-size:14px}
+.warn{color:var(--warn)}
+esp-web-install-button{display:block;margin-top:18px}
+esp-web-install-button button,.btn{width:100%;border:0;border-radius:12px;padding:16px;background:var(--acc);color:#000;font-family:inherit;font-size:16px;font-weight:700;letter-spacing:.08em;cursor:pointer}
+#unsupported{display:none}
+h2{font-size:13px;letter-spacing:.14em;color:var(--dim);margin:30px 2px 6px}
+code{background:#1b1e24;padding:1px 6px;border-radius:5px}
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.4.0/dist/web/install-button.js?module"></script>
+</head>
+<body>
+<main>
+  <h1>GLOGIC<small>Smart Gauge · firmware installer (USB)</small></h1>
+
+  <div class="card ver"><span>Latest firmware</span><b id="ver">…</b></div>
+
+  <div class="card">
+    <ol>
+      <li>Connect the gauge to this computer with a <b>USB-C data cable</b> (the gauge powers up from USB).</li>
+      <li>Click <b>INSTALL</b> and pick the gauge in the list (<i>USB JTAG/serial debug unit</i>, or a COM port that appears when you plug it in).</li>
+      <li>Click <b>Install</b> and wait about a minute. Don't unplug until it says it's done; the gauge then restarts.</li>
+    </ol>
+    <esp-web-install-button id="inst" manifest="fw/install.json">
+      <button slot="activate">INSTALL</button>
+      <span slot="unsupported"></span>
+      <span slot="not-allowed"></span>
+    </esp-web-install-button>
+    <p class="note warn" id="unsupported">This page needs <b>Chrome or Edge on a computer</b> (Windows, Mac, Linux). Phones and Safari/Firefox can't talk to USB devices.</p>
+  </div>
+
+  <h2>GOOD TO KNOW</h2>
+  <div class="card note">
+    <p><b>Settings are kept</b> (readings, warnings, theme, the Wi-Fi saved for updates).</p>
+    <p><b>Gauge not in the list?</b> Try another cable (some only charge), another USB port, then unplug the gauge, hold its <b>BOOT</b> button, plug it back in, release the button and try again.</p>
+    <p><b>Normally you don't need this page:</b> the gauge updates itself over Wi-Fi (Settings › Software Update). This page is for first installs and for repairing a gauge that no longer starts.</p>
+  </div>
+</main>
+<script>
+if (!('serial' in navigator)) document.getElementById('unsupported').style.display = 'block';
+fetch('fw/install.json', {cache: 'no-store'}).then(r => r.json())
+  .then(m => document.getElementById('ver').textContent = m.version)
+  .catch(() => document.getElementById('ver').textContent = 'not published yet');
+</script>
+</body>
+</html>
